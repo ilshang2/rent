@@ -130,3 +130,4 @@ window.PHOTOS = {
     }
   ]
 };
+window.PHOTOS_VER = "20261201b";

@@ -62,6 +62,14 @@
   .btn.alt{background:var(--card);color:var(--accent);border:2px solid var(--accent)}
   .hint{color:var(--muted);font-size:15px;margin:12px 0 0}
   [hidden]{display:none!important}
+  #book label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
+  #book input,#book select,#book textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
+  #book input:focus,#book select:focus,#book textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .err{color:#c62828;font-weight:700;min-height:1.2em;margin:10px 0}
+  .ok{font-weight:800;font-size:18px;color:var(--accent);margin:16px 0 4px}
+  #msgTxt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:15px}
+  #book .btn{margin-top:6px;cursor:pointer}
   footer{color:var(--muted);font-size:13px;text-align:center;padding:0 0 32px}
   /* 燈箱 */
   .lb{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;z-index:10;
@@ -88,17 +96,30 @@
   <main id="list"></main>
   <section id="book">
     <h2>預約看房</h2>
-    <div id="contact" hidden>
-      <p class="who"><span id="owner"></span><br><a class="tel" id="telTxt"></a></p>
-      <div class="cbtn"><a class="btn" id="telBtn">打電話</a><a class="btn alt" id="smsBtn">傳簡訊</a></div>
-      <p class="hint">方便的話請先傳簡訊，告訴我想看哪一間、哪天方便。</p>
+    <p class="hint">填好想看的時間，按「送出預約」會打開手機簡訊，內容已經幫您寫好，直接傳送就完成了。屋主確認後會回覆您。</p>
+    <form id="bform" novalidate>
+      <label for="fWhat">想看哪一間</label>
+      <select id="fWhat"></select>
+      <div class="row2">
+        <div><label for="fDate">日期</label><input type="date" id="fDate" required></div>
+        <div><label for="fTime">時間</label><select id="fTime" required></select></div>
+      </div>
+      <label for="fName">您的稱呼</label>
+      <input id="fName" placeholder="例如：王小姐" autocomplete="name" required>
+      <label for="fPhone">聯絡電話</label>
+      <input id="fPhone" type="tel" inputmode="tel" placeholder="例如：0912-345-678" autocomplete="tel" required>
+      <label for="fNote">想說的話（選填）</label>
+      <textarea id="fNote" rows="2" placeholder="例如：想開早餐店、預計幾個人住"></textarea>
+      <p class="err" id="fErr" role="alert"></p>
+      <button class="btn" type="submit">送出預約（傳簡訊）</button>
+    </form>
+    <div id="sent" hidden>
+      <p class="ok">簡訊已經打開，記得按「傳送」。</p>
+      <p class="hint">沒有跳出簡訊（例如用電腦看）？請把下面這段文字傳到 <b class="ph"></b>：</p>
+      <pre id="msgTxt"></pre>
+      <button class="btn alt" type="button" id="copyBtn">複製這段文字</button>
     </div>
-    <ol id="steps">
-      <li>按下面的按鈕，選一個方便的時段</li>
-      <li>填姓名、電話，以及想看哪一間（店面／車庫／都要）</li>
-      <li>收到確認信就完成了，當天現場見</li>
-    </ol>
-    <a class="btn" id="bookBtn" target="_blank" rel="noopener">線上預約看房時段</a>
+    <p class="who">也可以直接聯絡 <span id="owner"></span>：<a class="tel" id="telTxt"></a></p>
   </section>
   <footer>照片為實際現況拍攝</footer>
 </div>
@@ -111,13 +132,16 @@
   <button class="next" id="lbNext" aria-label="下一張">›</button>
 </div>
 
-<script src="data.js"></script>
-<script src="photos.js"></script>
+<script>
+  // 每次都抓最新資料，避免手機快取看到舊版
+  (function(){ var t = Date.now(); document.write('<script src="data.js?t=' + t + '"><\/script><script src="photos.js?t=' + t + '"><\/script>'); })();
+</script>
 <script>
 (function(){
   const S = window.SITE, $ = id => document.getElementById(id);
   S.listings.forEach(l => { l.photos = (window.PHOTOS || {})[l.id] || []; });
   S.listings.sort((a, b) => (b.photos.length > 0) - (a.photos.length > 0));
+  const V = window.PHOTOS_VER ? '?v=' + window.PHOTOS_VER : '';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   document.title = S.title;
   $('title').textContent = S.title;
@@ -125,13 +149,13 @@
   $('note').textContent = S.bookingNote;
 
   $('jump').innerHTML = S.listings.map(l => `<a href="#${esc(l.id)}">${esc(l.name)}</a>`).join('')
-    + `<a href="#book">聯絡屋主</a>`;
+    + `<a href="#book">預約看房</a>`;
 
   $('list').innerHTML = S.listings.map((l, li) => {
     const pics = l.photos.length
       ? `<div class="gallery">${l.photos.map((p, i) =>
           `<button class="${i === 0 ? 'first' : ''}" data-l="${li}" data-i="${i}" aria-label="放大第 ${i+1} 張">
-             <img src="${esc(p.src)}" alt="${esc(p.caption || l.name + ' 照片 ' + (i+1))}" loading="${i < 3 ? 'eager' : 'lazy'}"
+             <img src="${esc(p.src + V)}" alt="${esc(p.caption || l.name + ' 照片 ' + (i+1))}" loading="${i < 3 ? 'eager' : 'lazy'}"
                ${p.w ? `width="${p.w}" height="${p.h}"` : ''}></button>`).join('')}</div>`
       : `<div class="empty">📷 照片整理中，很快補上</div>`;
     return `<section class="listing" id="${esc(l.id)}">
@@ -144,23 +168,54 @@
     </section>`;
   }).join('');
 
-  const b = $('bookBtn');
-  if (S.booking) { b.href = S.booking; }
-  else {
-    b.hidden = true; $('steps').hidden = true; $('contact').hidden = false;
-    const digits = (S.phone || '').replace(/\D/g, '');
-    $('owner').textContent = S.owner || '';
-    $('telTxt').textContent = S.phone || '';
-    $('telTxt').href = $('telBtn').href = 'tel:' + digits;
-    $('smsBtn').href = 'sms:' + digits;
-  }
+  // 預約表單（用簡訊送出）
+  const digits = (S.phone || '').replace(/\D/g, '');
+  $('owner').textContent = S.owner || '';
+  $('telTxt').textContent = S.phone || '';
+  $('telTxt').href = 'tel:' + digits;
+  document.querySelectorAll('#book .ph').forEach(e => e.textContent = S.phone || '');
+  $('fWhat').innerHTML = S.listings.map(l => `<option>${esc(l.name)}</option>`).join('') + '<option>兩間都想看</option>';
+  const times = ['都可以，請屋主安排'];
+  for (let h = 9; h <= 19; h++) times.push(String(h).padStart(2, '0') + ':00');
+  $('fTime').innerHTML = '<option value="">請選擇</option>' + times.map(t => `<option>${t}</option>`).join('');
+  const d0 = new Date(); const iso = x => new Date(x - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  $('fDate').min = iso(d0);
+  $('list').addEventListener('click', e => {
+    const a = e.target.closest('.cta a'); if (!a) return;
+    const sec = a.closest('section.listing'); const l = S.listings.find(x => x.id === sec.id);
+    if (l) $('fWhat').value = l.name;
+  });
+  let msg = '';
+  $('bform').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = id => $(id).value.trim();
+    const miss = [['fDate','日期'],['fTime','時間'],['fName','稱呼'],['fPhone','聯絡電話']].filter(([id]) => !v(id)).map(x => x[1]);
+    if (miss.length) { $('fErr').textContent = '請填寫：' + miss.join('、'); return; }
+    if (v('fPhone').replace(/\D/g, '').length < 8) { $('fErr').textContent = '電話號碼好像不完整'; return; }
+    $('fErr').textContent = '';
+    const dt = new Date(v('fDate') + 'T00:00');
+    const day = `${dt.getMonth() + 1}/${dt.getDate()}（${'日一二三四五六'[dt.getDay()]}）`;
+    msg = `您好，我想預約看房
+物件：${v('fWhat')}
+日期：${day}
+時間：${v('fTime')}
+稱呼：${v('fName')}
+電話：${v('fPhone')}` + (v('fNote') ? `
+備註：${v('fNote')}` : '');
+    $('msgTxt').textContent = msg; $('sent').hidden = false;
+    location.href = 'sms:' + digits + '?&body=' + encodeURIComponent(msg);
+  });
+  $('copyBtn').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(msg); $('copyBtn').textContent = '已複製'; }
+    catch (err) { $('copyBtn').textContent = '請長按上面的文字複製'; }
+  });
 
   // 燈箱
   let cur = null, idx = 0;
   const lb = $('lb');
   function show(){
     const p = cur.photos[idx];
-    $('lbImg').src = p.src;
+    $('lbImg').src = p.src + V;
     $('lbImg').alt = p.caption || cur.name;
     $('lbBar').textContent = `${cur.name}　${idx+1} / ${cur.photos.length}${p.caption ? '　' + p.caption : ''}`;
   }
