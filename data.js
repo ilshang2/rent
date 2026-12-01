@@ -3,7 +3,7 @@
 window.SITE = {
   title: "店面・車庫 出租",
   area: "完整地址於預約看房時告知",
-  // Google 日曆「預約時段」的公開預約網址，設定好後貼在這裡
+  // 預約表單送到 Apps Script（apps-script/Code.gs），再轉給屋主的 Telegram
   formEndpoint: "https://script.google.com/macros/s/AKfycbznb_RI8byC9MajkucplB9BtiWWMNUxvgHpRtK7QslvfbXwwdvuV6Nc0IFSrTLllvoh/exec",
   owner: "屋主 商先生",
   phone: "0986-125-073",
