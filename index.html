@@ -70,8 +70,7 @@
   .ok{font-weight:800;font-size:18px;color:var(--accent);margin:16px 0 4px}
   #msgTxt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:15px}
   #book .btn{margin-top:6px;cursor:pointer}
-  .how{padding-left:22px;margin:8px 0 18px}
-  .how li{margin:6px 0}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
   footer{color:var(--muted);font-size:13px;text-align:center;padding:0 0 32px}
   /* 燈箱 */
   .lb{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;z-index:10;
@@ -98,13 +97,29 @@
   <main id="list"></main>
   <section id="book">
     <h2>預約看房</h2>
-    <ol class="how">
-      <li>按下面的按鈕，選一個方便的日期和時段（每天 9:00–18:00，每場 1 小時）</li>
-      <li>填姓名、Email、手機，以及想看哪一間</li>
-      <li>完成後會收到 Google 日曆的確認信，屋主會再聯絡您告知地址</li>
-    </ol>
-    <a class="btn" id="bookBtn" target="_blank" rel="noopener">選擇看房時間</a>
-    <p class="who">有其他問題，也可以聯絡 <span id="owner"></span>：<a class="tel" id="telTxt"></a></p>
+    <p class="hint">留下電話和方便的時間，送出後屋主會盡快打電話跟您確認。</p>
+    <form id="bform" novalidate>
+      <label for="fWhat">想看哪一間</label>
+      <select id="fWhat"></select>
+      <div class="row2">
+        <div><label for="fDate">日期</label><input type="date" id="fDate" required></div>
+        <div><label for="fTime">時間</label><select id="fTime" required></select></div>
+      </div>
+      <label for="fName">您的稱呼</label>
+      <input id="fName" placeholder="例如：王小姐" autocomplete="name" required>
+      <label for="fPhone">聯絡電話</label>
+      <input id="fPhone" type="tel" inputmode="tel" placeholder="例如：0912-345-678" autocomplete="tel" required>
+      <label for="fNote">想說的話（選填）</label>
+      <textarea id="fNote" rows="2" placeholder="例如：想開早餐店、預計幾個人住"></textarea>
+      <input id="fWeb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+      <p class="err" id="fErr" role="alert"></p>
+      <button class="btn" type="submit" id="fBtn">送出預約</button>
+    </form>
+    <div id="sent" hidden>
+      <p class="ok">已送出，謝謝您！</p>
+      <p class="hint">屋主收到後會盡快打電話給您。如果一天內沒接到電話，歡迎直接來電。</p>
+    </div>
+    <p class="who">也可以直接聯絡 <span id="owner"></span>：<a class="tel" id="telTxt"></a></p>
   </section>
   <footer>照片為實際現況拍攝</footer>
 </div>
@@ -149,16 +164,45 @@
       ${pics}
       <dl>${l.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       ${l.notes.length ? `<ul class="notes">${l.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
-      <div class="cta"><a class="btn" href="#book">我想看這間</a></div>
+      <div class="cta"><a class="btn" href="#book">預約看這間</a></div>
     </section>`;
   }).join('');
 
-  // 預約：Google 日曆預約頁
+  // 預約表單 → Apps Script → 屋主的 Telegram
   $('owner').textContent = S.owner || '';
   $('telTxt').textContent = S.phone || '';
-  $('telTxt').href = 'tel:' + (S.phone || '').replace(/\D/g, '');
-  $('bookBtn').href = S.booking;
-  document.querySelectorAll('.cta a').forEach(a => { a.href = S.booking; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '預約看這間'; });
+  $('telTxt').href = 'tel:' + (S.phone || '').replace(/[^0-9]/g, '');
+  $('fWhat').innerHTML = S.listings.map(l => `<option>${esc(l.name)}</option>`).join('') + '<option>兩間都想看</option>';
+  const times = ['都可以，請屋主安排', '上午（9–12 點）', '下午（12–17 點）', '傍晚（17–19 點）'];
+  for (let h = 9; h <= 19; h++) times.push(String(h).padStart(2, '0') + ':00');
+  $('fTime').innerHTML = '<option value="">請選擇</option>' + times.map(t => `<option>${t}</option>`).join('');
+  const now = new Date(); $('fDate').min = new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  $('list').addEventListener('click', e => {
+    const a = e.target.closest('.cta a'); if (!a) return;
+    const l = S.listings.find(x => x.id === a.closest('section.listing').id);
+    if (l) $('fWhat').value = l.name;
+  });
+  $('bform').addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = id => $(id).value.trim();
+    const miss = [['fDate','日期'],['fTime','時間'],['fName','稱呼'],['fPhone','聯絡電話']].filter(([id]) => !v(id)).map(x => x[1]);
+    if (miss.length) { $('fErr').textContent = '請填寫：' + miss.join('、'); return; }
+    if (v('fPhone').replace(/[^0-9]/g, '').length < 8) { $('fErr').textContent = '電話號碼好像不完整'; return; }
+    const dt = new Date(v('fDate') + 'T00:00');
+    const day = `${dt.getMonth() + 1}/${dt.getDate()}（${'日一二三四五六'[dt.getDay()]}）`;
+    const body = new URLSearchParams({ what: v('fWhat'), date: day, time: v('fTime'), name: v('fName'), phone: v('fPhone'), note: v('fNote'), website: v('fWeb') });
+    $('fErr').textContent = ''; $('fBtn').disabled = true; $('fBtn').textContent = '送出中…';
+    try {
+      const r = await fetch(S.formEndpoint, { method: 'POST', body });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || '送出失敗');
+      $('bform').hidden = true; $('sent').hidden = false;
+      $('sent').scrollIntoView({ block: 'center' });
+    } catch (err) {
+      $('fErr').textContent = (err && err.message && err.message !== 'Failed to fetch' ? err.message : '網路不穩，送出失敗') + '，請再試一次或直接來電。';
+      $('fBtn').disabled = false; $('fBtn').textContent = '送出預約';
+    }
+  });
 
   // 燈箱
   let cur = null, idx = 0;
