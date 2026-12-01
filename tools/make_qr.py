@@ -24,8 +24,8 @@ def make_qr(url, px):
     return qr.make_image(fill_color="black", back_color="white").convert("RGB").resize((px, px), Image.NEAREST)
 
 
-def center(draw, y, text, size, fill="black"):
-    font = ImageFont.truetype(FONT, size)
+def center(draw, y, text, size, fill="black", font_path=FONT):
+    font = ImageFont.truetype(font_path, size)
     w = draw.textlength(text, font=font)
     draw.text(((2480 - w) / 2, y), text, font=font, fill=fill)
 
@@ -42,9 +42,11 @@ def main():
     center(d, 110, "店面・車庫 出租", 260, "white")
     center(d, 700, "手機掃描 看照片和詳細資訊", 120)
     a4.paste(make_qr(url, 1700), (390, 960))
-    center(d, 2760, "看完照片再聯絡屋主約看房", 110, "#b4441c")
-    center(d, 2960, "相機打開對準 QR Code 即可", 80, "#555555")
-    center(d, 3200, url, 70, "#555555")
+    center(d, 2740, "看完照片，填表預約看房", 110, "#b4441c")
+    center(d, 2920, "相機打開對準 QR Code 即可", 80, "#555555")
+    # 越南文需要 Segoe UI 才有完整的聲調符號
+    center(d, 3060, "English · Indonesia · Tiếng Việt", 88, "#1f2328", "C:/Windows/Fonts/segoeuib.ttf")
+    center(d, 3260, url, 70, "#555555")
     a4.save(out / "poster-A4.png", dpi=(300, 300))
     a4.save(out / "poster-A4.pdf", resolution=300)
     print("輸出：", *sorted(p.name for p in out.iterdir()))
