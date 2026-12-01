@@ -56,6 +56,12 @@
   #book{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin:20px 0 32px}
   #book h2{margin-bottom:6px}
   #book ol{padding-left:20px;margin:8px 0 16px}
+  .who{font-size:18px;margin:6px 0 14px}
+  .tel{font-size:28px;font-weight:800;color:var(--ink);text-decoration:none;letter-spacing:.02em}
+  .cbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn.alt{background:var(--card);color:var(--accent);border:2px solid var(--accent)}
+  .hint{color:var(--muted);font-size:15px;margin:12px 0 0}
+  [hidden]{display:none!important}
   footer{color:var(--muted);font-size:13px;text-align:center;padding:0 0 32px}
   /* 燈箱 */
   .lb{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;z-index:10;
@@ -82,7 +88,12 @@
   <main id="list"></main>
   <section id="book">
     <h2>預約看房</h2>
-    <ol>
+    <div id="contact" hidden>
+      <p class="who"><span id="owner"></span><br><a class="tel" id="telTxt"></a></p>
+      <div class="cbtn"><a class="btn" id="telBtn">打電話</a><a class="btn alt" id="smsBtn">傳簡訊</a></div>
+      <p class="hint">方便的話請先傳簡訊，告訴我想看哪一間、哪天方便。</p>
+    </div>
+    <ol id="steps">
       <li>按下面的按鈕，選一個方便的時段</li>
       <li>填姓名、電話，以及想看哪一間（店面／車庫／都要）</li>
       <li>收到確認信就完成了，當天現場見</li>
@@ -106,6 +117,7 @@
 (function(){
   const S = window.SITE, $ = id => document.getElementById(id);
   S.listings.forEach(l => { l.photos = (window.PHOTOS || {})[l.id] || []; });
+  S.listings.sort((a, b) => (b.photos.length > 0) - (a.photos.length > 0));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   document.title = S.title;
   $('title').textContent = S.title;
@@ -113,7 +125,7 @@
   $('note').textContent = S.bookingNote;
 
   $('jump').innerHTML = S.listings.map(l => `<a href="#${esc(l.id)}">${esc(l.name)}</a>`).join('')
-    + `<a href="#book">預約看房</a>`;
+    + `<a href="#book">聯絡屋主</a>`;
 
   $('list').innerHTML = S.listings.map((l, li) => {
     const pics = l.photos.length
@@ -128,13 +140,20 @@
       ${pics}
       <dl>${l.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       ${l.notes.length ? `<ul class="notes">${l.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
-      <div class="cta"><a class="btn" href="#book">預約看這間</a></div>
+      <div class="cta"><a class="btn" href="#book">我想看這間</a></div>
     </section>`;
   }).join('');
 
   const b = $('bookBtn');
   if (S.booking) { b.href = S.booking; }
-  else { b.textContent = '預約系統設定中，請稍後再來'; b.setAttribute('aria-disabled', 'true'); }
+  else {
+    b.hidden = true; $('steps').hidden = true; $('contact').hidden = false;
+    const digits = (S.phone || '').replace(/\D/g, '');
+    $('owner').textContent = S.owner || '';
+    $('telTxt').textContent = S.phone || '';
+    $('telTxt').href = $('telBtn').href = 'tel:' + digits;
+    $('smsBtn').href = 'sms:' + digits;
+  }
 
   // 燈箱
   let cur = null, idx = 0;
