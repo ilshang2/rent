@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>店面・車庫 出租</title>
+<meta name="description" content="住商店面與對面車庫出租，線上看照片、預約看房。">
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#ffffff; --ink:#1f2328; --muted:#6a6f76; --line:#e4e0d7;
+    --accent:#b4441c; --accent-ink:#ffffff; --chip:#f1e6dc;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#141517; --card:#1d1f22; --ink:#ececec; --muted:#a2a6ac; --line:#2d3035;
+           --accent:#e0703f; --accent-ink:#141517; --chip:#33261f; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    line-height:1.6;-webkit-text-size-adjust:100%}
+  .wrap{max-width:960px;margin:0 auto;padding:0 16px}
+  header{padding:28px 0 8px}
+  h1{font-size:clamp(26px,6vw,38px);margin:0 0 4px;letter-spacing:.02em}
+  .area{color:var(--muted);margin:0}
+  .notice{background:var(--chip);border-radius:12px;padding:12px 14px;margin:16px 0 0;font-size:15px}
+  nav.jump{display:flex;gap:8px;margin:16px 0 4px;flex-wrap:wrap}
+  nav.jump a,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:44px;padding:0 18px;border-radius:999px;text-decoration:none;font-weight:600;font-size:16px}
+  nav.jump a{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .btn{background:var(--accent);color:var(--accent-ink);border:0;width:100%}
+  .btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+  section.listing{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    margin:20px 0;overflow:hidden;scroll-margin-top:12px}
+  .head{padding:18px 18px 6px}
+  .tag{display:inline-block;background:var(--accent);color:var(--accent-ink);font-size:13px;
+    font-weight:700;border-radius:6px;padding:1px 8px;margin-bottom:6px}
+  h2{margin:0;font-size:24px}
+  .summary{color:var(--muted);margin:4px 0 0}
+  .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:12px 18px 4px}
+  @media (min-width:640px){.gallery{grid-template-columns:repeat(3,1fr)}}
+  .gallery button{all:unset;cursor:pointer;display:block;aspect-ratio:4/3;overflow:hidden;
+    border-radius:8px;background:var(--line)}
+  .gallery button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .gallery img{width:100%;height:100%;object-fit:cover;display:block}
+  .gallery button.first{grid-column:1 / -1;aspect-ratio:16/10}
+  .empty{margin:12px 18px 4px;border:2px dashed var(--line);border-radius:12px;padding:28px 16px;
+    text-align:center;color:var(--muted)}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:0;margin:12px 18px;border-top:1px solid var(--line)}
+  dt,dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+  dt{color:var(--muted);padding-right:16px;white-space:nowrap}
+  dd{font-weight:600}
+  ul.notes{margin:0 18px 12px;padding-left:20px;color:var(--ink)}
+  .cta{padding:6px 18px 20px}
+  #book{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin:20px 0 32px}
+  #book h2{margin-bottom:6px}
+  #book ol{padding-left:20px;margin:8px 0 16px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding:0 0 32px}
+  /* 燈箱 */
+  .lb{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;z-index:10;
+    touch-action:pan-y;user-select:none}
+  .lb.open{display:flex;align-items:center;justify-content:center}
+  .lb img{max-width:100vw;max-height:calc(100vh - 80px);object-fit:contain}
+  .lb .bar{position:absolute;left:0;right:0;bottom:0;color:#ddd;text-align:center;padding:12px 16px 20px;font-size:15px}
+  .lb button{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;width:48px;height:48px;
+    border-radius:50%;font-size:24px;cursor:pointer}
+  .lb .x{top:12px;right:12px}
+  .lb .prev{left:8px;top:50%;transform:translateY(-50%)}
+  .lb .next{right:8px;top:50%;transform:translateY(-50%)}
+  @media (hover:none){.lb .prev,.lb .next{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title"></h1>
+    <p class="area" id="area"></p>
+    <p class="notice" id="note"></p>
+    <nav class="jump" id="jump"></nav>
+  </header>
+  <main id="list"></main>
+  <section id="book">
+    <h2>預約看房</h2>
+    <ol>
+      <li>按下面的按鈕，選一個方便的時段</li>
+      <li>填姓名、電話，以及想看哪一間（店面／車庫／都要）</li>
+      <li>收到確認信就完成了，當天現場見</li>
+    </ol>
+    <a class="btn" id="bookBtn" target="_blank" rel="noopener">線上預約看房時段</a>
+  </section>
+  <footer>照片為實際現況拍攝</footer>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="照片">
+  <img id="lbImg" alt="">
+  <div class="bar" id="lbBar"></div>
+  <button class="x" id="lbX" aria-label="關閉">✕</button>
+  <button class="prev" id="lbPrev" aria-label="上一張">‹</button>
+  <button class="next" id="lbNext" aria-label="下一張">›</button>
+</div>
+
+<script src="data.js"></script>
+<script src="photos.js"></script>
+<script>
+(function(){
+  const S = window.SITE, $ = id => document.getElementById(id);
+  S.listings.forEach(l => { l.photos = (window.PHOTOS || {})[l.id] || []; });
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  document.title = S.title;
+  $('title').textContent = S.title;
+  $('area').textContent = S.area;
+  $('note').textContent = S.bookingNote;
+
+  $('jump').innerHTML = S.listings.map(l => `<a href="#${esc(l.id)}">${esc(l.name)}</a>`).join('')
+    + `<a href="#book">預約看房</a>`;
+
+  $('list').innerHTML = S.listings.map((l, li) => {
+    const pics = l.photos.length
+      ? `<div class="gallery">${l.photos.map((p, i) =>
+          `<button class="${i === 0 ? 'first' : ''}" data-l="${li}" data-i="${i}" aria-label="放大第 ${i+1} 張">
+             <img src="${esc(p.src)}" alt="${esc(p.caption || l.name + ' 照片 ' + (i+1))}" loading="${i < 3 ? 'eager' : 'lazy'}"
+               ${p.w ? `width="${p.w}" height="${p.h}"` : ''}></button>`).join('')}</div>`
+      : `<div class="empty">📷 照片整理中，很快補上</div>`;
+    return `<section class="listing" id="${esc(l.id)}">
+      <div class="head"><span class="tag">${esc(l.tag)}</span><h2>${esc(l.name)}</h2>
+        <p class="summary">${esc(l.summary)}</p></div>
+      ${pics}
+      <dl>${l.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      ${l.notes.length ? `<ul class="notes">${l.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+      <div class="cta"><a class="btn" href="#book">預約看這間</a></div>
+    </section>`;
+  }).join('');
+
+  const b = $('bookBtn');
+  if (S.booking) { b.href = S.booking; }
+  else { b.textContent = '預約系統設定中，請稍後再來'; b.setAttribute('aria-disabled', 'true'); }
+
+  // 燈箱
+  let cur = null, idx = 0;
+  const lb = $('lb');
+  function show(){
+    const p = cur.photos[idx];
+    $('lbImg').src = p.src;
+    $('lbImg').alt = p.caption || cur.name;
+    $('lbBar').textContent = `${cur.name}　${idx+1} / ${cur.photos.length}${p.caption ? '　' + p.caption : ''}`;
+  }
+  function open(l, i){ cur = S.listings[l]; idx = i; show(); lb.classList.add('open'); document.body.style.overflow='hidden'; $('lbX').focus(); }
+  function close(){ lb.classList.remove('open'); document.body.style.overflow=''; }
+  function step(d){ idx = (idx + d + cur.photos.length) % cur.photos.length; show(); }
+  $('list').addEventListener('click', e => {
+    const t = e.target.closest('.gallery button'); if (t) open(+t.dataset.l, +t.dataset.i);
+  });
+  $('lbX').onclick = close;
+  $('lbPrev').onclick = () => step(-1);
+  $('lbNext').onclick = () => step(1);
+  lb.addEventListener('click', e => { if (e.target === lb) close(); });
+  document.addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
+  });
+  let x0 = null;
+  lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, {passive:true});
+  lb.addEventListener('touchend', e => {
+    if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); else if (e.target.id === 'lbImg') step(1);
+  });
+})();
+</script>
+</body>
+</html>
