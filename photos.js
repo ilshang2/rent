@@ -2,6 +2,12 @@ window.PHOTOS = {
   "shop": [],
   "garage": [
     {
+      "src": "photos/garage/05.jpg",
+      "w": 1600,
+      "h": 1201,
+      "caption": "車庫大門（鐵捲門）"
+    },
+    {
       "src": "photos/garage/01.jpg",
       "w": 1600,
       "h": 1201,
