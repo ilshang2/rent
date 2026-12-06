@@ -110,7 +110,7 @@ window.I18N = {
             ["Electricity", "Breaker box and outlets by the door"],
             ["Minimum lease", "6 months"]
           ],
-          notes: ["Photos show the current condition. The items inside will be cleared out soon."]
+          notes: ["The inside has been cleared out (photos taken December 2026) and is ready to use."]
         }
       },
       captions: {
@@ -131,9 +131,10 @@ window.I18N = {
         "photos/shop/15.jpg": "2F room, another angle",
         "photos/shop/16.jpg": "Stairs to 3F (3F is for drying laundry)",
         "photos/garage/05.jpg": "Garage door (roller shutter)",
-        "photos/garage/01.jpg": "Looking in from the door, about 9.2 m deep",
-        "photos/garage/03.jpg": "Looking out to the door (approx. 295 cm wide, 190 cm high)",
-        "photos/garage/04.jpg": "Inside, another angle",
+        "photos/garage/06.jpg": "Shutter open, inside cleared out",
+        "photos/garage/07.jpg": "Looking in from the door, about 9.2 m deep",
+        "photos/garage/08.jpg": "Looking out to the door (approx. 295 cm wide, 190 cm high)",
+        "photos/garage/09.jpg": "Red-brick side wall and wooden roof beams",
         "photos/garage/02.jpg": "Breaker box and outlets by the door"
       }
     },
@@ -176,7 +177,7 @@ window.I18N = {
             ["Listrik", "Ada panel listrik dan stopkontak dekat pintu"],
             ["Masa sewa minimum", "6 bulan"]
           ],
-          notes: ["Foto menunjukkan kondisi saat ini. Barang-barang di dalam akan segera dikosongkan."]
+          notes: ["Bagian dalam sudah dikosongkan (foto diambil Desember 2026) dan siap digunakan."]
         }
       },
       captions: {
@@ -197,9 +198,10 @@ window.I18N = {
         "photos/shop/15.jpg": "Kamar lantai 2, sudut lain",
         "photos/shop/16.jpg": "Tangga ke lantai 3 (lantai 3 untuk menjemur pakaian)",
         "photos/garage/05.jpg": "Pintu garasi (rolling door)",
-        "photos/garage/01.jpg": "Tampak dari pintu ke dalam, kedalaman sekitar 9,2 m",
-        "photos/garage/03.jpg": "Tampak dari dalam ke pintu (lebar sekitar 295 cm, tinggi sekitar 190 cm)",
-        "photos/garage/04.jpg": "Bagian dalam, sudut lain",
+        "photos/garage/06.jpg": "Rolling door terbuka, bagian dalam sudah kosong",
+        "photos/garage/07.jpg": "Tampak dari pintu ke dalam, kedalaman sekitar 9,2 m",
+        "photos/garage/08.jpg": "Tampak dari dalam ke pintu (lebar sekitar 295 cm, tinggi sekitar 190 cm)",
+        "photos/garage/09.jpg": "Dinding bata merah dan balok kayu atap",
         "photos/garage/02.jpg": "Panel listrik dan stopkontak dekat pintu"
       }
     },
@@ -242,7 +244,7 @@ window.I18N = {
             ["Điện", "Có hộp điện và ổ cắm gần cửa"],
             ["Thời hạn thuê tối thiểu", "6 tháng"]
           ],
-          notes: ["Ảnh là hiện trạng. Đồ đạc bên trong sẽ sớm được dọn sạch."]
+          notes: ["Bên trong đã được dọn trống (ảnh chụp tháng 12/2026), có thể sử dụng ngay."]
         }
       },
       captions: {
@@ -263,9 +265,10 @@ window.I18N = {
         "photos/shop/15.jpg": "Phòng tầng 2, góc khác",
         "photos/shop/16.jpg": "Cầu thang lên tầng 3 (tầng 3 để phơi đồ)",
         "photos/garage/05.jpg": "Cửa gara (cửa cuốn)",
-        "photos/garage/01.jpg": "Nhìn từ cửa vào, sâu khoảng 9,2 m",
-        "photos/garage/03.jpg": "Nhìn từ trong ra cửa (rộng khoảng 295 cm, cao khoảng 190 cm)",
-        "photos/garage/04.jpg": "Bên trong, góc khác",
+        "photos/garage/06.jpg": "Mở cửa cuốn, bên trong đã dọn trống",
+        "photos/garage/07.jpg": "Nhìn từ cửa vào, sâu khoảng 9,2 m",
+        "photos/garage/08.jpg": "Nhìn từ trong ra cửa (rộng khoảng 295 cm, cao khoảng 190 cm)",
+        "photos/garage/09.jpg": "Tường gạch đỏ và xà gỗ mái",
         "photos/garage/02.jpg": "Hộp điện và ổ cắm gần cửa"
       }
     }
